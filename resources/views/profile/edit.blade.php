@@ -23,9 +23,6 @@
                 @if (! $isAdmin && $user->student_id)
                     · {{ $user->student_id }}
                 @endif
-                @if ($user->created_at)
-                    · Member since {{ $user->created_at->format('F Y') }}
-                @endif
             </p>
         </div>
 

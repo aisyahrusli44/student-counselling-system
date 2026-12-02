@@ -29,9 +29,15 @@
             </div>
             <h2 id="urgent-heading">Need help right now?</h2>
                 <p>If you're in distress or feel unsafe, please don't wait for an appointment. Reach out to one of these <strong>24-hour support lines</strong> right away.</p>
-            <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px">
-                <a href="tel:0376272929" class="btn btn-gold">Befrienders KL (24 hours): 03-7627 2929</a>
-                <a href="tel:15999" class="btn btn-outline">Talian Kasih: 15999</a>
+            <div class="hotline-list">
+                <div class="hotline">
+                    <span class="hotline-name">Befrienders KL (24 hours)</span>
+                    <strong class="hotline-num">03-7627 2929</strong>
+                </div>
+                <div class="hotline">
+                    <span class="hotline-name">Talian Kasih (24 hours)</span>
+                    <strong class="hotline-num">15999</strong>
+                </div>
             </div>
         </section>
 
@@ -42,7 +48,7 @@
                     <dt>Email</dt><dd><strong>counselling@unicare.edu.my</strong></dd>
                     <dt>Phone</dt><dd><strong>03-8921 4455</strong></dd>
                     <dt>Location</dt><dd>Student Counselling Unit, Level 2, Student Affairs Building</dd>
-                    <dt>Office hours</dt><dd>Mon – Fri, 8:30 AM – 5:00 PM</dd>
+                    <dt>Office hours</dt><dd>Mon – Fri, 08:30 – 17:00</dd>
                 </dl>
             </div>
         </section>
