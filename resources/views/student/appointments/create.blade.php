@@ -15,12 +15,6 @@
         'Family Issues'   => 'Home and family matters',
         'Other'           => 'Tell us in your own words',
     ];
-
-    // Time slots during office hours, 24-hour format (08:30 to 16:30, every 30 minutes)
-    $timeSlots = [];
-    for ($t = strtotime('08:30'); $t <= strtotime('16:30'); $t += 30 * 60) {
-        $timeSlots[] = date('H:i', $t);
-    }
 @endphp
 
 @section('portal-content')
@@ -91,12 +85,7 @@
                     <div class="field-group">
                         <label class="field-label" for="preferred_time">Preferred time</label>
                         <div class="input {{ $errors->has('preferred_time') ? 'has-error' : '' }}">
-                            <select id="preferred_time" name="preferred_time" required>
-                                <option value="" disabled {{ old('preferred_time') ? '' : 'selected' }}>Select a time</option>
-                                @foreach ($timeSlots as $slot)
-                                    <option value="{{ $slot }}" {{ old('preferred_time') === $slot ? 'selected' : '' }}>{{ $slot }}</option>
-                                @endforeach
-                            </select>
+                            <input type="time" id="preferred_time" name="preferred_time" value="{{ old('preferred_time') }}" required>
                         </div>
                         @error('preferred_time')
                             <small class="field-error">{{ $message }}</small>

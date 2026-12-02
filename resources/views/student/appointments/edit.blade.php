@@ -20,17 +20,6 @@
     $currentOther = old('other_purpose', $isStandard ? '' : $appointment->purpose);
     $currentDate = old('preferred_date', \Carbon\Carbon::parse($appointment->preferred_date)->format('Y-m-d'));
     $currentTime = old('preferred_time', \Carbon\Carbon::parse($appointment->preferred_time)->format('H:i'));
-
-    // Time slots during office hours, 24-hour format (08:30 to 16:30, every 30 minutes)
-    $timeSlots = [];
-    for ($t = strtotime('08:30'); $t <= strtotime('16:30'); $t += 30 * 60) {
-        $timeSlots[] = date('H:i', $t);
-    }
-    // Keep an older request's time in the list even if it is outside these slots
-    if ($currentTime && ! in_array($currentTime, $timeSlots, true)) {
-        $timeSlots[] = $currentTime;
-        sort($timeSlots);
-    }
 @endphp
 
 @section('portal-content')
@@ -106,11 +95,7 @@
                     <div class="field-group">
                         <label class="field-label" for="preferred_time">Preferred time</label>
                         <div class="input {{ $errors->has('preferred_time') ? 'has-error' : '' }}">
-                            <select id="preferred_time" name="preferred_time" required>
-                                @foreach ($timeSlots as $slot)
-                                    <option value="{{ $slot }}" {{ $currentTime === $slot ? 'selected' : '' }}>{{ $slot }}</option>
-                                @endforeach
-                            </select>
+                            <input type="time" id="preferred_time" name="preferred_time" value="{{ $currentTime }}" required>
                         </div>
                         @error('preferred_time')
                             <small class="field-error">{{ $message }}</small>
