@@ -85,14 +85,15 @@
                     <div class="field-group">
                         <label class="field-label" for="preferred_time">Preferred time</label>
                         <div class="input {{ $errors->has('preferred_time') ? 'has-error' : '' }}">
-                            <input type="time" id="preferred_time" name="preferred_time" value="{{ old('preferred_time') }}" required>
+                            <input type="time" id="preferred_time" name="preferred_time" value="{{ old('preferred_time') }}"
+                                   min="08:30" max="17:00" required>
                         </div>
                         @error('preferred_time')
                             <small class="field-error">{{ $message }}</small>
                         @enderror
                     </div>
                 </div>
-
+                                <p class="field-hint">Sessions are available <strong>Monday – Friday, 08:30 – 17:00</strong>.</p>
                                 <p class="field-hint">Your request will be reviewed by the <strong>counselling office</strong>. You'll see the status update in <strong>My Appointments</strong>.</p>
             </div>
         </div>

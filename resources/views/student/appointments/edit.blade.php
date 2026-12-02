@@ -78,7 +78,8 @@
             </fieldset>
 
             <div style="display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--border-soft); padding-top: 24px">
-                <h3 class="step-title"><span class="step-num">2</span> When would you like to meet?</h3>
+                <h3 class="step-title"><span class="step-num">2</span> When would you like to meet?</h3>                
+                <p class="field-hint">Sessions are available <strong>Monday – Friday, 08:30 – 17:00</strong>.</p>
 
                 <div class="grid-2">
                     <div class="field-group">
@@ -95,7 +96,8 @@
                     <div class="field-group">
                         <label class="field-label" for="preferred_time">Preferred time</label>
                         <div class="input {{ $errors->has('preferred_time') ? 'has-error' : '' }}">
-                            <input type="time" id="preferred_time" name="preferred_time" value="{{ $currentTime }}" required>
+                            <input type="time" id="preferred_time" name="preferred_time" value="{{ $currentTime }}"
+                                   min="08:30" max="17:00" required>
                         </div>
                         @error('preferred_time')
                             <small class="field-error">{{ $message }}</small>

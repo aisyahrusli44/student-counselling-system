@@ -4,6 +4,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\AdminUserController;
@@ -28,6 +29,16 @@ Route::get('/register', [RegisterController::class, 'create'])
 
 Route::post('/register', [RegisterController::class, 'store'])
     ->name('register.store');
+
+
+// Forgot password (students): verify email + student ID, then set a new password
+Route::get('/forgot-password', [PasswordResetController::class, 'create'])
+    ->middleware('guest')
+    ->name('password.request');
+
+Route::post('/forgot-password', [PasswordResetController::class, 'store'])
+    ->middleware(['guest', 'throttle:5,1'])
+    ->name('password.reset.store');
 
 // Student Dashboard
 Route::get('/student/dashboard', function () {

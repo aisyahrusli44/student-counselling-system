@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Appointment;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -9,6 +10,10 @@ use Illuminate\Http\RedirectResponse;
 
 class AppointmentController extends Controller
 {
+    /* Office hours: sessions can only be booked Monday–Friday, 08:30–17:00. */
+    private const OPEN_TIME = '08:30';
+    private const CLOSE_TIME = '17:00';
+
     /* Display the student's appointments.*/
     public function index(): View
     {
@@ -31,7 +36,7 @@ class AppointmentController extends Controller
     /* Display all appointments for the administrator. */
     public function adminIndex(): View
     {
-         // Pending requests first (they need action), then the newest submitted
+         // Pending requests first (they need action), then by date and time
         $appointments = Appointment::with('user')
             ->orderByRaw("CASE WHEN status = 'Pending' THEN 0 ELSE 1 END")
             ->orderBy('preferred_date', 'asc')
@@ -78,20 +83,7 @@ class AppointmentController extends Controller
     /*Store a new appointment*/
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'preferred_date' => ['required', 'date', 'after_or_equal:today'],
-            'preferred_time' => ['required', 'date_format:H:i'],
-            'purpose' => [
-                'required',
-                'in:Academic Issues,Personal Issues,Career Guidance,Family Issues,Other',
-            ],
-            'other_purpose' => [
-                'required_if:purpose,Other',
-                'nullable',
-                'string',
-                'max:255',
-            ],
-        ]);
+        $validated = $request->validate($this->appointmentRules());
 
         Appointment::create([
             'user_id' => Auth::id(),
@@ -121,20 +113,7 @@ class AppointmentController extends Controller
     {
         $this->ensureOwnPending($appointment);
 
-        $validated = $request->validate([
-            'preferred_date' => ['required', 'date', 'after_or_equal:today'],
-            'preferred_time' => ['required', 'date_format:H:i'],
-            'purpose' => [
-                'required',
-                'in:Academic Issues,Personal Issues,Career Guidance,Family Issues,Other',
-            ],
-            'other_purpose' => [
-                'required_if:purpose,Other',
-                'nullable',
-                'string',
-                'max:255',
-            ],
-        ]);
+        $validated = $request->validate($this->appointmentRules());
 
         $appointment->update([
             'preferred_date' => $validated['preferred_date'],
@@ -159,6 +138,45 @@ class AppointmentController extends Controller
         return redirect()
             ->route('student.appointments.index')
             ->with('success', 'Appointment request cancelled.');
+    }
+
+    /* Validation rules shared by "new appointment" and "edit appointment". */
+    private function appointmentRules(): array
+    {
+        return [
+            'preferred_date' => [
+                'required',
+                'date',
+                'after_or_equal:today',
+                // Weekdays only (Monday to Friday)
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    if (strtotime((string) $value) !== false && Carbon::parse($value)->isWeekend()) {
+                        $fail('Counselling sessions are only available on weekdays (Monday to Friday). Please choose another date.');
+                    }
+                },
+            ],
+            'preferred_time' => [
+                'required',
+                'date_format:H:i',
+                // Office hours only (08:30 to 17:00)
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    if (preg_match('/^\d{2}:\d{2}$/', (string) $value)
+                        && ($value < self::OPEN_TIME || $value > self::CLOSE_TIME)) {
+                        $fail('Please choose a time between ' . self::OPEN_TIME . ' and ' . self::CLOSE_TIME . ' (office hours).');
+                    }
+                },
+            ],
+            'purpose' => [
+                'required',
+                'in:Academic Issues,Personal Issues,Career Guidance,Family Issues,Other',
+            ],
+            'other_purpose' => [
+                'required_if:purpose,Other',
+                'nullable',
+                'string',
+                'max:255',
+            ],
+        ];
     }
 
     /* Students may only change their own appointments, and only while pending. */
