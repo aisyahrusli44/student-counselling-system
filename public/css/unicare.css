@@ -940,3 +940,7 @@ html { scroll-behavior: smooth; scroll-padding-top: var(--header-h); }
 
 /* Time dropdown matches the other fields */
 .input select { cursor: pointer; }
+
+/* Sidebar: move the logo and menu up a little */
+.sidebar { padding-top: 12px; gap: 20px; }
+.sidebar .sidebar-brand { padding-top: 0 !important; padding-bottom: 16px !important; }
