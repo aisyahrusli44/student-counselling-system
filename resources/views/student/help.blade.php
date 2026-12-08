@@ -45,10 +45,10 @@
             <div class="card-header"><h2 id="contact-heading">Counselling office</h2></div>
             <div class="card-body">
                 <dl class="info-list">
-                    <dt>Email</dt><dd><strong>counselling@unicare.edu.my</strong></dd>
-                    <dt>Phone</dt><dd><strong>03-8921 4455</strong></dd>
-                    <dt>Location</dt><dd>Student Counselling Unit, Level 2, Student Affairs Building</dd>
-                    <dt>Office hours</dt><dd>Mon – Fri, 08:30 – 17:00</dd>
+                    <dt>Email</dt><dd><strong>pusatkaunseling@upsi.edu.my</strong></dd>
+                    <dt>Phone</dt><dd><strong>+605-450 6843</strong></dd>
+                    <dt>Location</dt><dd>Student Counselling Unit, Ground Floor, Bitarasiswa, Sultan Abdul Jalil Shah Campus</dd>
+                    <dt>Office hours</dt><dd>Mon – Fri, 8:00 AM – 5:00 PM</dd>
                 </dl>
             </div>
         </section>

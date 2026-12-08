@@ -72,12 +72,10 @@ Route::get('/admin/dashboard', function () {
 
     $rejectedCount = \App\Models\Appointment::where('status', 'Rejected')->count();
 
-    // Pending requests first (they need action), then the newest submitted
-    $recentAppointments = \App\Models\Appointment::with('user')
-        ->orderByRaw("CASE WHEN status = 'Pending' THEN 0 ELSE 1 END")
-        ->latest()
-        ->take(5)
-        ->get();
+    // The 5 requests closest to today, by date and time (earliest first)
+    $recentAppointments = \App\Models\Appointment::nearestToToday(
+        \App\Models\Appointment::with(['user', 'logs.actor'])->byDateTime()->get()
+    );
 
         // Added for the UI refresh: student total and today's approved sessions
     $studentCount = \App\Models\User::where('role', 'user')->count();

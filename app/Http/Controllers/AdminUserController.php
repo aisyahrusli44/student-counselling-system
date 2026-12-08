@@ -27,9 +27,8 @@ class AdminUserController extends Controller
         abort_if($user->role !== 'user', 404);
 
         $appointments = $user->appointments()
-            ->with('user')
-            ->orderBy('preferred_date', 'desc')
-            ->orderBy('preferred_time', 'desc')
+            ->with(['user', 'logs.actor'])
+            ->byDateTime()
             ->get();
 
         return view('admin.users.show', compact('user', 'appointments'));

@@ -31,7 +31,8 @@
         'rejected' => $appointments->where('status', 'Rejected')->count(),
     ];
 
-    $recent = $appointments->sortByDesc(fn ($a) => $a->preferred_date . ' ' . $a->preferred_time)->take(5);
+    // The 5 appointments closest to today, by date and time (earliest first)
+    $recent = \App\Models\Appointment::nearestToToday($appointments);
 @endphp
 
 @section('portal-content')
@@ -76,7 +77,7 @@
                         </div>
                         <div>
                              @include('partials.purpose-tag', ['purpose' => $upcoming->purpose])
-                            <p class="next-appt-title" style="margin-top: 8px">{{ $upcoming->purpose }}</p>
+                            <p class="next-appt-title" style="margin-top: 8px">{{ $upcoming->purpose_label }}</p>
                             <div class="meta-row">
                                 <span>
                                     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
@@ -84,7 +85,7 @@
                                 </span>
                                 <span>
                                     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-                                    <strong>{{ \Carbon\Carbon::parse($upcoming->preferred_time)->format('H:i') }}</strong>
+                                    <strong>{{ \Carbon\Carbon::parse($upcoming->preferred_time)->format('g:i A') }}</strong>
                                 </span>
                             </div>
                             @if ($upcoming->status === 'Pending')
@@ -130,7 +131,7 @@
                     @forelse ($recent as $appointment)
                         <tr>
                             <td>{{ \Carbon\Carbon::parse($appointment->preferred_date)->format('d M Y') }}</td>
-                            <td>{{ \Carbon\Carbon::parse($appointment->preferred_time)->format('H:i') }}</td>
+                            <td>{{ \Carbon\Carbon::parse($appointment->preferred_time)->format('g:i A') }}</td>
                             <td>@include('partials.purpose-tag', ['purpose' => $appointment->purpose])</td>
                             <td>@include('partials.status-badge', ['status' => $appointment->status])</td>
                         </tr>

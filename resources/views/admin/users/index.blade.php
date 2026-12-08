@@ -13,7 +13,7 @@
             <label class="search">
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                 <span class="sr-only">Search students</span>
-                <input type="search" placeholder="Search name, email or student ID" data-search-input>
+                <input type="search" placeholder="Search name, email, student ID or phone" data-search-input>
             </label>
         </div>
 
@@ -23,6 +23,7 @@
                     <tr>
                         <th>Student</th>
                         <th>Student ID</th>
+                        <th>Phone</th>
                         <th>Joined</th>
                         <th>Appointments</th>
                         <th>Pending</th>
@@ -36,7 +37,7 @@
                                 ->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('');
                         @endphp
                         <tr data-status="student"
-                            data-search="{{ mb_strtolower($student->name . ' ' . $student->email . ' ' . $student->student_id) }}">
+                            data-search="{{ mb_strtolower($student->name . ' ' . $student->email . ' ' . $student->student_id . ' ' . $student->phone) }}">
                             <td>
                                 <div class="person">
                                     <span class="avatar">{{ $initials }}</span>
@@ -47,6 +48,7 @@
                                 </div>
                             </td>
                             <td>{{ $student->student_id }}</td>
+                            <td>@include('partials.phone-contact', ['user' => $student])</td>
                             <td>{{ optional($student->created_at)->format('d M Y') ?? '—' }}</td>
                             <td>{{ $student->appointments_count }}</td>
                             <td>
@@ -61,10 +63,10 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="table-empty">No students have registered yet.</td></tr>
+                        <tr><td colspan="7" class="table-empty">No students have registered yet.</td></tr>
                     @endforelse
                     <tr data-empty-filter hidden>
-                        <td colspan="6" class="table-empty">No students match your search.</td>
+                        <td colspan="7" class="table-empty">No students match your search.</td>
                     </tr>
                 </tbody>
             </table>

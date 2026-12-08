@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -23,6 +24,8 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
+        $request->merge(['phone' => User::normalizePhone($request->input('phone'))]);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => [
@@ -31,6 +34,11 @@ class ProfileController extends Controller
                 'max:255',
                 Rule::unique('users', 'email')->ignore($user->id),
             ],
+            // Students must give a number so the counselling office can contact them
+            'phone' => [$user->role === 'admin' ? 'nullable' : 'required', User::PHONE_RULE],
+        ], [
+            'phone.required' => 'Please enter your phone number so the counselling office can contact you.',
+            'phone.regex' => 'Please enter a valid Malaysian mobile number, e.g. 012-345 6789.',
         ]);
 
         $user->update($validated);

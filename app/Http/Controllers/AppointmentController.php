@@ -5,6 +5,7 @@ use App\Models\Appointment;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 
@@ -36,11 +37,9 @@ class AppointmentController extends Controller
     /* Display all appointments for the administrator. */
     public function adminIndex(): View
     {
-         // Pending requests first (they need action), then by date and time
-        $appointments = Appointment::with('user')
-            ->orderByRaw("CASE WHEN status = 'Pending' THEN 0 ELSE 1 END")
-            ->orderBy('preferred_date', 'asc')
-            ->orderBy('preferred_time', 'asc')
+        // By date and time, earliest first
+        $appointments = Appointment::with(['user', 'logs.actor'])
+            ->byDateTime()
             ->get();
 
         return view('admin.appointments.index', compact('appointments'));
@@ -54,9 +53,12 @@ class AppointmentController extends Controller
             return back()->with('error', 'This appointment has already been processed.');
         }
 
-        $appointment->update([
-            'status' => 'Approved',
-        ]);
+        DB::transaction(function () use ($appointment) {
+            $appointment->update([
+                'status' => 'Approved',
+            ]);
+            $appointment->log('approved');
+        });
 
         return back()->with('success', 'Appointment approved successfully!');
     }
@@ -72,10 +74,13 @@ class AppointmentController extends Controller
             'rejection_reason' => ['required', 'string', 'max:1000'],
         ]);
 
-        $appointment->update([
-            'status' => 'Rejected',
-            'rejection_reason' => $validated['rejection_reason'],
-        ]);
+        DB::transaction(function () use ($appointment, $validated) {
+            $appointment->update([
+                'status' => 'Rejected',
+                'rejection_reason' => $validated['rejection_reason'],
+            ]);
+            $appointment->log('rejected', $validated['rejection_reason']);
+        });
 
         return back()->with('success', 'Appointment rejected successfully!');
     }
@@ -85,15 +90,18 @@ class AppointmentController extends Controller
     {
         $validated = $request->validate($this->appointmentRules());
 
-        Appointment::create([
-            'user_id' => Auth::id(),
-            'preferred_date' => $validated['preferred_date'],
-            'preferred_time' => $validated['preferred_time'],
-            'purpose' => $validated['purpose'] === 'Other'
-                ? $validated['other_purpose']
-                : $validated['purpose'],
-            'status' => 'Pending',
-        ]);
+        DB::transaction(function () use ($validated) {
+            $appointment = Appointment::create([
+                'user_id' => Auth::id(),
+                'preferred_date' => $validated['preferred_date'],
+                'preferred_time' => $validated['preferred_time'],
+                'purpose' => $validated['purpose'] === 'Other'
+                    ? $validated['other_purpose']
+                    : $validated['purpose'],
+                'status' => 'Pending',
+            ]);
+            $appointment->log('requested');
+        });
 
         return redirect()
             ->route('student.appointments.index')
@@ -115,13 +123,38 @@ class AppointmentController extends Controller
 
         $validated = $request->validate($this->appointmentRules());
 
-        $appointment->update([
-            'preferred_date' => $validated['preferred_date'],
-            'preferred_time' => $validated['preferred_time'],
-            'purpose' => $validated['purpose'] === 'Other'
-                ? $validated['other_purpose']
-                : $validated['purpose'],
-        ]);
+        DB::transaction(function () use ($appointment, $validated) {
+            // Remember the old details so the history can show what changed
+            $before = [
+                'Date' => Carbon::parse($appointment->preferred_date)->format('d M Y'),
+                'Time' => Carbon::parse($appointment->preferred_time)->format('g:i A'),
+                'Purpose' => $appointment->purpose,
+            ];
+
+            $appointment->update([
+                'preferred_date' => $validated['preferred_date'],
+                'preferred_time' => $validated['preferred_time'],
+                'purpose' => $validated['purpose'] === 'Other'
+                    ? $validated['other_purpose']
+                    : $validated['purpose'],
+            ]);
+
+            $after = [
+                'Date' => Carbon::parse($appointment->preferred_date)->format('d M Y'),
+                'Time' => Carbon::parse($appointment->preferred_time)->format('g:i A'),
+                'Purpose' => $appointment->purpose,
+            ];
+
+            // e.g. "Date: 10 Dec 2026 → 11 Dec 2026; Time: 2:30 PM → 3:00 PM"
+            $changes = collect($before)
+                ->filter(fn ($old, $field) => $old !== $after[$field])
+                ->map(fn ($old, $field) => "{$field}: {$old} → {$after[$field]}")
+                ->implode('; ');
+
+            if ($changes !== '') {
+                $appointment->log('edited', $changes);
+            }
+        });
 
         return redirect()
             ->route('student.appointments.index')
@@ -133,7 +166,11 @@ class AppointmentController extends Controller
     {
         $this->ensureOwnPending($appointment);
 
-        $appointment->delete();
+        DB::transaction(function () use ($appointment) {
+            // The history entry is kept after the appointment is deleted, so note what it was
+            $appointment->log('cancelled', 'Request for ' . $appointment->whenText() . ' (' . $appointment->purpose_label . ')');
+            $appointment->delete();
+        });
 
         return redirect()
             ->route('student.appointments.index')
@@ -162,7 +199,8 @@ class AppointmentController extends Controller
                 function (string $attribute, mixed $value, \Closure $fail) {
                     if (preg_match('/^\d{2}:\d{2}$/', (string) $value)
                         && ($value < self::OPEN_TIME || $value > self::CLOSE_TIME)) {
-                        $fail('Please choose a time between ' . self::OPEN_TIME . ' and ' . self::CLOSE_TIME . ' (office hours).');
+                        $fail('Please choose a time between ' . Carbon::createFromFormat('H:i', self::OPEN_TIME)->format('g:i A')
+                            . ' and ' . Carbon::createFromFormat('H:i', self::CLOSE_TIME)->format('g:i A') . ' (office hours).');
                     }
                 },
             ],

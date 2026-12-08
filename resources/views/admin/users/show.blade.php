@@ -41,6 +41,7 @@
                 <dl class="info-list">
                     <dt>Student ID</dt><dd>{{ $user->student_id }}</dd>
                     <dt>Email</dt><dd><a href="mailto:{{ $user->email }}">{{ $user->email }}</a></dd>
+                    <dt>Phone</dt><dd>@include('partials.phone-contact', ['user' => $user])</dd>
                     <dt>Joined</dt><dd>{{ optional($user->created_at)->format('d F Y') ?? '—' }}</dd>
                 </dl>
             </div>
@@ -73,7 +74,7 @@
                             @forelse ($appointments as $appointment)
                                 <tr>
                                     <td>{{ \Carbon\Carbon::parse($appointment->preferred_date)->format('d M Y') }}</td>
-                                    <td>{{ \Carbon\Carbon::parse($appointment->preferred_time)->format('H:i') }}</td>
+                                    <td>{{ \Carbon\Carbon::parse($appointment->preferred_time)->format('g:i A') }}</td>
                                     <td>@include('partials.purpose-tag', ['purpose' => $appointment->purpose])</td>
                                     <td>@include('partials.status-badge', ['status' => $appointment->status])</td>
                                     <td class="text-right">@include('admin.partials.appointment-actions', ['appointment' => $appointment])</td>

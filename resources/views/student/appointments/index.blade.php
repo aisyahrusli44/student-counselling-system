@@ -50,8 +50,8 @@
                     @forelse ($appointments as $appointment)
                         <tr data-status="{{ strtolower($appointment->status) }}">
                             <td>{{ \Carbon\Carbon::parse($appointment->preferred_date)->format('d M Y') }}</td>
-                            <td>{{ \Carbon\Carbon::parse($appointment->preferred_time)->format('H:i') }}</td>
-                            <td>{{ $appointment->purpose }}</td>
+                            <td>{{ \Carbon\Carbon::parse($appointment->preferred_time)->format('g:i A') }}</td>
+                            <td>{{ $appointment->purpose_label }}</td>
                             <td>@include('partials.status-badge', ['status' => $appointment->status])</td>
                             <td class="text-right">
                                 @if ($appointment->status === 'Pending')
@@ -64,9 +64,9 @@
                                     <dialog id="cancel-dialog-{{ $appointment->id }}" class="dialog" aria-labelledby="cancel-title-{{ $appointment->id }}">
                                         <div class="dialog-head"><h2 id="cancel-title-{{ $appointment->id }}">Cancel this request?</h2></div>
                                         <div class="dialog-body">
-                                            <p>Your {{ $appointment->purpose }} request for
+                                            <p>Your {{ $appointment->purpose_label }} request for
                                                {{ \Carbon\Carbon::parse($appointment->preferred_date)->format('d M Y') }},
-                                               {{ \Carbon\Carbon::parse($appointment->preferred_time)->format('H:i') }}
+                                               {{ \Carbon\Carbon::parse($appointment->preferred_time)->format('g:i A') }}
                                                will be removed. This can't be undone.</p>
                                         </div>
                                         <div class="dialog-actions">
@@ -80,13 +80,24 @@
                                         </div>
                                     </dialog>
                                 @elseif ($appointment->status === 'Rejected')
-                                    <details class="details">
-                                        <summary>View reason</summary>
-                                        <dl class="details-panel">
-                                            <dt>Rejection reason</dt>
-                                            <dd>{{ $appointment->rejection_reason ?? 'No reason provided.' }}</dd>
-                                        </dl>
-                                    </details>
+                                    <button type="button" class="link-btn"
+                                            onclick="document.getElementById('reason-dialog-{{ $appointment->id }}').showModal()">View reason</button>
+
+                                    <dialog id="reason-dialog-{{ $appointment->id }}" class="dialog" aria-labelledby="reason-title-{{ $appointment->id }}">
+                                        <div class="dialog-head"><h2 id="reason-title-{{ $appointment->id }}">Why your request was rejected</h2></div>
+                                        <div class="dialog-body">
+                                            <p>Your request for
+                                               {{ \Carbon\Carbon::parse($appointment->preferred_date)->format('d M Y') }},
+                                               {{ \Carbon\Carbon::parse($appointment->preferred_time)->format('g:i A') }}
+                                               was not approved.</p>
+                                            <p class="dialog-quote">{{ $appointment->rejection_reason ?? 'No reason provided.' }}</p>
+                                            <p class="field-hint">You can book a new appointment at another date or time.</p>
+                                        </div>
+                                        <div class="dialog-actions">
+                                            <button type="button" class="btn btn-outline" onclick="this.closest('dialog').close()">Close</button>
+                                            <a href="{{ route('student.appointments.create') }}" class="btn btn-gold">Book again</a>
+                                        </div>
+                                    </dialog>
                                 @else
                                     <span class="field-hint">—</span>
                                 @endif

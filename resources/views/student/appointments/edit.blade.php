@@ -79,7 +79,7 @@
 
             <div style="display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--border-soft); padding-top: 24px">
                 <h3 class="step-title"><span class="step-num">2</span> When would you like to meet?</h3>                
-                <p class="field-hint">Sessions are available <strong>Monday – Friday, 08:30 – 17:00</strong>.</p>
+                <p class="field-hint">Sessions are available <strong>Monday – Friday, 8:30 AM – 5:00 PM</strong>.</p>
 
                 <div class="grid-2">
                     <div class="field-group">

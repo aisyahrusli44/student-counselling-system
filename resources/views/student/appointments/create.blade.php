@@ -93,7 +93,7 @@
                         @enderror
                     </div>
                 </div>
-                                <p class="field-hint">Sessions are available <strong>Monday – Friday, 08:30 – 17:00</strong>.</p>
+                                <p class="field-hint">Sessions are available <strong>Monday – Friday, 8:30 AM – 5:00 PM</strong>.</p>
                                 <p class="field-hint">Your request will be reviewed by the <strong>counselling office</strong>. You'll see the status update in <strong>My Appointments</strong>.</p>
             </div>
         </div>

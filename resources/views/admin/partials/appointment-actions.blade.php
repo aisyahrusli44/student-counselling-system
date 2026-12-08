@@ -1,7 +1,8 @@
-{{-- Approve / reject buttons with confirmation dialogs for a pending appointment,
-     or a "View details" popover for one that has already been processed. --}}
+{{-- "View details" popover for every appointment, plus approve / reject buttons
+     with confirmation dialogs while it is still pending. --}}
 @if ($appointment->status === 'Pending')
     <div class="actions">
+        @include('admin.partials.appointment-details', ['appointment' => $appointment])
         <button type="button" class="btn btn-primary btn-sm"
                 onclick="document.getElementById('approve-dialog-{{ $appointment->id }}').showModal()">Approve</button>
         <button type="button" class="btn btn-danger btn-sm"
@@ -13,7 +14,7 @@
         <div class="dialog-body">
             <p>Approve <strong>{{ $appointment->user->name }}</strong>'s request for
                {{ \Carbon\Carbon::parse($appointment->preferred_date)->format('d M Y') }},
-               {{ \Carbon\Carbon::parse($appointment->preferred_time)->format('H:i') }}?</p>
+               {{ \Carbon\Carbon::parse($appointment->preferred_time)->format('g:i A') }}?</p>
         </div>
         <div class="dialog-actions">
             <button type="button" class="btn btn-outline"
@@ -45,18 +46,5 @@
         </form>
     </dialog>
 @else
-    <details class="details">
-        <summary>View details</summary>
-        <dl class="details-panel">
-            <dt>Student</dt><dd>{{ $appointment->user->name }}</dd>
-            <dt>Date &amp; time</dt>
-            <dd>{{ \Carbon\Carbon::parse($appointment->preferred_date)->format('d M Y') }},
-                {{ \Carbon\Carbon::parse($appointment->preferred_time)->format('H:i') }}</dd>
-            <dt>Purpose</dt><dd>{{ $appointment->purpose }}</dd>
-            <dt>Status</dt><dd>{{ $appointment->status }}</dd>
-            @if ($appointment->status === 'Rejected')
-                <dt>Rejection reason</dt><dd>{{ $appointment->rejection_reason ?? 'No reason provided.' }}</dd>
-            @endif
-        </dl>
-    </details>
+    @include('admin.partials.appointment-details', ['appointment' => $appointment])
 @endif

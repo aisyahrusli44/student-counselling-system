@@ -944,3 +944,133 @@ html { scroll-behavior: smooth; scroll-padding-top: var(--header-h); }
 /* Sidebar: move the logo and menu up a little */
 .sidebar { padding-top: 12px; gap: 20px; }
 .sidebar .sidebar-brand { padding-top: 0 !important; padding-bottom: 16px !important; }
+/* =========================================================
+   Reports v2: sections, pending / upcoming tables, period filter
+   ========================================================= */
+.report { display: flex; flex-direction: column; gap: 20px; }
+.report-section { font-size: 12px; font-weight: 500; color: var(--muted); margin: 6px 0 -8px; }
+.report-section span { font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+.report-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+.report .split { align-items: stretch; }
+
+.report .card-header.report-head { justify-content: flex-start; gap: 6px 12px; }
+.report-head h3 { font-family: var(--serif); font-size: 17px; font-weight: 600; margin: 0; }
+.report-foot { padding: 0 16px 14px; font-size: 13px; color: var(--muted); }
+.report-foot a { font-weight: 500; }
+
+.report .table td.cell-wrap { white-space: normal; min-width: 180px; }
+.chip-soon {
+    display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; background: var(--rejected-bg); color: var(--rejected);
+}
+
+/* Stat card highlighted when requests are waiting */
+.stat-alert { background: #FCF3E0; border-color: var(--gold-light); }
+.stat-alert .stat-value, .stat-alert .stat-label { color: var(--gold-text); }
+
+/* Bars: navy by default, gold for the current month / busiest item */
+.report .bar-fill:not(.pending):not(.approved):not(.rejected) { background: var(--navy); }
+.report .bar-fill.is-top { background: var(--gold); }
+.report .col-bar.is-current { background: var(--gold); }
+
+.hbar-list { display: flex; flex-direction: column; gap: 14px; }
+.hbar-row { display: grid; grid-template-columns: 40px 1fr 28px; align-items: center; gap: 12px; font-size: 13px; }
+.hbar-row.hbar-wide { grid-template-columns: 90px 1fr 28px; }
+.hbar-value { text-align: right; font-weight: 600; }
+
+/* Period filter (page header) */
+.period-form { display: flex; align-items: center; gap: 10px; margin: 0; }
+.period-label { font-size: 13px; color: var(--muted); }
+.period-select {
+    height: 40px; padding: 0 12px; border: 1px solid var(--input-border); border-radius: var(--radius-sm);
+    background: #FFFFFF; font: inherit; font-size: 13px; color: var(--text); cursor: pointer;
+}
+.period-select:focus { outline: 0; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(196, 160, 98, .2); }
+
+@media (max-width: 1000px) {
+    .report-grid { grid-template-columns: 1fr; }
+}
+
+/* Manage appointments: highlight the request opened from Reports > Review */
+.table tbody tr:target td { background: var(--gold-tint); }
+
+/* "View details" / "View reason" links that open a dialog */
+.link-btn {
+    border: 0; background: none; padding: 0; font: inherit; font-size: 13px; font-weight: 600;
+    color: var(--gold-text); cursor: pointer;
+}
+.link-btn:hover { color: #6B5122; text-decoration: underline; }
+.actions .link-btn { margin-right: 6px; }
+
+.dialog-head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+dialog.dialog .info-list { gap: 12px 20px; }
+dialog.dialog .info-list dd { font-weight: 500; }
+.dialog-quote {
+    padding: 12px 14px; border-left: 3px solid var(--rejected); border-radius: 4px;
+    background: var(--rejected-bg); color: var(--text);
+}
+
+/* 12-hour times (e.g. 10:30 AM) need a little more room */
+.session-time { width: 76px; white-space: nowrap; }
+.report .hbar-row.hbar-wide { grid-template-columns: 140px 1fr 28px; }
+
+/* Reports: icon stays visible on the gold "Pending now" card */
+.stat-alert .stat-icon { background: #FFFFFF; border: 1px solid var(--gold-light); color: var(--gold-text); }
+
+/* Student phone number (admin pages) */
+.phone-number { font-weight: 500; white-space: nowrap; }
+
+/* Appointment history timeline (View details window) */
+.timeline-title { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--border-soft); }
+.timeline { list-style: none; margin: 0; padding: 0 0 0 4px; display: flex; flex-direction: column; }
+.timeline-item { position: relative; padding: 0 0 14px 22px; font-size: 13px; }
+.timeline-item::before {
+    content: ""; position: absolute; left: 0; top: 5px; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--muted); box-shadow: 0 0 0 3px #FFFFFF;
+}
+.timeline-item::after { content: ""; position: absolute; left: 4px; top: 18px; bottom: 0; width: 2px; background: var(--border); }
+.timeline-item:last-child { padding-bottom: 0; }
+.timeline-item:last-child::after { display: none; }
+.timeline-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+.timeline-head strong { color: var(--text); }
+.timeline-note { margin-top: 6px; padding: 8px 10px; border-radius: 4px; background: var(--surface-2); color: var(--text-2); font-size: 13px; }
+.timeline-requested::before { background: var(--info); }
+.timeline-edited::before    { background: var(--gold); }
+.timeline-approved::before  { background: var(--approved); }
+.timeline-rejected::before  { background: var(--rejected); }
+.timeline-cancelled::before { background: var(--muted); }
+
+/* Manage appointments: purpose filter and search side by side on one row */
+.toolbar-filters { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; margin-bottom: 6px; }
+.toolbar-filters .search { margin-bottom: 0; flex: 0 1 260px; min-width: 180px; }
+.filter-select { position: relative; display: flex; flex: none; }
+.filter-select select {
+    height: 40px; padding: 0 34px 0 12px; border: 1px solid var(--input-border); border-radius: var(--radius-sm);
+    background: #FFFFFF; font: inherit; font-size: 13px; color: var(--text); cursor: pointer;
+    appearance: none; -webkit-appearance: none;
+}
+.filter-select::after {
+    content: ""; position: absolute; right: 13px; top: 50%; width: 7px; height: 7px; margin-top: -5px;
+    border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); pointer-events: none;
+}
+.filter-select select:focus { outline: 0; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(196, 160, 98, .2); }
+@media (max-width: 700px) {
+    .toolbar-filters { flex-wrap: wrap; width: 100%; }
+    .toolbar-filters .search { flex: 1 1 200px; }
+}
+
+/* Reports: Print / Save as PDF */
+.print-only { display: none; }
+@media print {
+    @page { size: A4 landscape; margin: 12mm; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .print-only { display: flex; }
+    .print-head { justify-content: space-between; gap: 12px; font-size: 12px; color: var(--muted); margin-top: -8px; }
+    .page-meta, .alert, dialog, .report-foot a { display: none !important; }
+    .card { box-shadow: none; }
+    .table-wrap { overflow: visible; }
+    .report-section { break-after: avoid; }
+}
+
+/* Reports header: compact Period menu next to the small Print button */
+.period-select { height: 32px; padding: 0 10px; font-size: 12px; }

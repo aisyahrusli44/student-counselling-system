@@ -59,6 +59,17 @@
                     </div>
                 </div>
 
+                <div class="field-group">
+                    <label class="field-label" for="phone">Phone number @if ($isAdmin)<span class="optional">(optional)</span>@endif</label>
+                    <div class="input {{ $errors->default->has('phone') ? 'has-error' : '' }}">
+                        <input type="tel" id="phone" name="phone" value="{{ old('phone', $user->phone_display) }}"
+                               placeholder="e.g. 012-345 6789" autocomplete="tel" inputmode="tel" maxlength="20" @unless ($isAdmin) required @endunless>
+                    </div>
+                    @unless ($isAdmin)
+                        <span class="field-hint">The counselling office uses this to contact you about your appointments.</span>
+                    @endunless
+                </div>
+
                 @unless ($isAdmin)
                     <div class="field-group">
                         <label class="field-label" for="student_id">Student ID</label>

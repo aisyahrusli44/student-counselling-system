@@ -50,6 +50,16 @@
                     </div>
                 </div>
 
+                <div class="field-group">
+                    <label class="field-label" for="phone">Phone number</label>
+                    <div class="input {{ $errors->has('phone') ? 'has-error' : '' }}">
+                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>
+                        <input type="tel" id="phone" name="phone" placeholder="e.g. 012-345 6789"
+                               value="{{ old('phone') }}" autocomplete="tel" inputmode="tel" maxlength="20" required>
+                    </div>
+                    <span class="field-hint">So the counselling office can contact you about your appointments.</span>
+                </div>
+
                 <div class="grid-2">
                     <div class="field-group">
                         <label class="field-label" for="password">Password</label>

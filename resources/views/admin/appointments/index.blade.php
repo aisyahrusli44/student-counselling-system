@@ -6,6 +6,7 @@
 @section('page-subtitle', 'Review, approve or reject counselling requests from students.')
 
 @php
+    $purposeOptions = array_merge(\App\Models\Appointment::PURPOSES, ['Others']);
     $tabs = [
         'all'      => ['label' => 'All',      'count' => $appointments->count()],
         'pending'  => ['label' => 'Pending',  'count' => $appointments->where('status', 'Pending')->count()],
@@ -30,11 +31,22 @@
                     </button>
                 @endforeach
             </div>
-            <label class="search">
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                <span class="sr-only">Search by student</span>
-                <input type="search" placeholder="Search by student name or ID" data-search-input>
-            </label>
+            <div class="toolbar-filters">
+                <label class="filter-select">
+                    <span class="sr-only">Filter by purpose</span>
+                    <select data-purpose-filter>
+                        <option value="all">All purposes</option>
+                        @foreach ($purposeOptions as $option)
+                            <option value="{{ $option }}">{{ $option }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="search">
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <span class="sr-only">Search by student</span>
+                    <input type="search" placeholder="Search by student name or ID" data-search-input>
+                </label>
+            </div>
         </div>
 
         <div class="table-wrap">
@@ -46,7 +58,7 @@
                         <th>Time</th>
                         <th>Purpose</th>
                         <th>Status</th>
-                        <th class="text-right">Action</th>
+                        <th class="text-right col-action">Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -56,7 +68,8 @@
                             $initials = collect(explode(' ', trim($name)))->filter()->take(2)
                                 ->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('');
                         @endphp
-                        <tr data-status="{{ strtolower($appointment->status) }}"
+                        <tr id="appointment-{{ $appointment->id }}" data-status="{{ strtolower($appointment->status) }}"
+                            data-purpose="{{ $appointment->purpose_label }}"
                             data-search="{{ mb_strtolower($name . ' ' . $appointment->user->student_id) }}">
                             <td>
                                 <div class="person">
@@ -68,10 +81,10 @@
                                 </div>
                             </td>
                             <td>{{ \Carbon\Carbon::parse($appointment->preferred_date)->format('d M Y') }}</td>
-                            <td>{{ \Carbon\Carbon::parse($appointment->preferred_time)->format('H:i') }}</td>
+                            <td>{{ \Carbon\Carbon::parse($appointment->preferred_time)->format('g:i A') }}</td>
                             <td>@include('partials.purpose-tag', ['purpose' => $appointment->purpose])</td>
                             <td>@include('partials.status-badge', ['status' => $appointment->status])</td>
-                            <td class="text-right">@include('admin.partials.appointment-actions', ['appointment' => $appointment])</td>
+                            <td class="text-right col-action">@include('admin.partials.appointment-actions', ['appointment' => $appointment])</td>
                         </tr>
                     @empty
                         <tr><td colspan="6" class="table-empty">No appointment requests yet.</td></tr>
