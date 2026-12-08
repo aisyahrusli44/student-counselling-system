@@ -31,22 +31,14 @@ Route::post('/register', [RegisterController::class, 'store'])
     ->name('register.store');
 
 
-// Forgot password: email a reset link, then choose a new password from that link
-Route::middleware('guest')->group(function () {
-    Route::get('/forgot-password', [PasswordResetController::class, 'create'])
-        ->name('password.request');
+// Forgot password (students): verify email + student ID, then set a new password
+Route::get('/forgot-password', [PasswordResetController::class, 'create'])
+    ->middleware('guest')
+    ->name('password.request');
 
-    Route::post('/forgot-password', [PasswordResetController::class, 'store'])
-        ->middleware('throttle:5,1')
-        ->name('password.email');
-
-    Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])
-        ->name('password.reset');
-
-    Route::post('/reset-password', [PasswordResetController::class, 'update'])
-        ->middleware('throttle:5,1')
-        ->name('password.update');
-});
+Route::post('/forgot-password', [PasswordResetController::class, 'store'])
+    ->middleware(['guest', 'throttle:5,1'])
+    ->name('password.reset.store');
 
 // Student Dashboard
 Route::get('/student/dashboard', function () {
