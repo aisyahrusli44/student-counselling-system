@@ -1074,3 +1074,6 @@ dialog.dialog .info-list dd { font-weight: 500; }
 
 /* Reports header: compact Period menu next to the small Print button */
 .period-select { height: 32px; padding: 0 10px; font-size: 12px; }
+
+/* Reports, Busiest time slots: more space between the title and "Office hours …" */
+.report-head .slot-hint { margin-left: 10px; }

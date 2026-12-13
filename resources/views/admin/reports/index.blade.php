@@ -53,7 +53,7 @@
     </div>
 
     {{-- 1. Needs action --}}
-    <h2 class="report-section"><span>1 · Needs action</span> — check these first</h2>
+    <h2 class="report-section"><span>1 · Needs action</span></h2>
     <div class="report-grid">
         <section class="card" aria-labelledby="pending-heading">
             <div class="card-header report-head">
@@ -121,13 +121,11 @@
     </div>
 
     {{-- 2. Overview --}}
-    <h2 class="report-section"><span>2 · Overview</span> — how requests are going ({{ strtolower($periodLabel) }})</h2>
+    <h2 class="report-section"><span>2 · Overview</span></h2>
     <div class="split">
         <section class="card main-col" aria-labelledby="month-heading">
             <div class="card-header report-head">
-                <h3 id="month-heading">Requests per month</h3>
-                <span class="field-hint">By preferred date</span>
-            </div>
+                <h3 id="month-heading">Requests per month</h3>            </div>
             <div class="card-body">
                 <div class="col-chart" style="grid-template-columns: repeat({{ count($byMonth) }}, minmax(0, 1fr))" role="img"
                      aria-label="Requests per month: {{ collect($byMonth)->map(fn ($n, $m) => \Carbon\Carbon::createFromFormat('Y-m', $m)->format('M') . ' ' . $n)->implode(', ') }}">
@@ -156,13 +154,11 @@
     </div>
 
     {{-- 3. Review --}}
-    <h2 class="report-section"><span>3 · Review</span> — what students ask for and why requests are rejected</h2>
+    <h2 class="report-section"><span>3 · Review</span></h2>
     <div class="report-grid">
         <section class="card" aria-labelledby="purpose-heading">
             <div class="card-header report-head">
-                <h3 id="purpose-heading">By purpose</h3>
-                <span class="field-hint">What students want to talk about</span>
-            </div>
+                <h3 id="purpose-heading">By purpose</h3>            </div>
             <div class="card-body bar-list">
                 @foreach ($byPurpose as $purpose => $count)
                     <div class="bar-row">
@@ -201,13 +197,11 @@
     </div>
 
     {{-- 4. Planning --}}
-    <h2 class="report-section"><span>4 · Planning</span> — when students want sessions</h2>
+    <h2 class="report-section"><span>4 · Planning</span></h2>
     <div class="report-grid">
         <section class="card" aria-labelledby="days-heading">
             <div class="card-header report-head">
-                <h3 id="days-heading">Busiest days</h3>
-                <span class="field-hint">Requests by weekday</span>
-            </div>
+                <h3 id="days-heading">Busiest days</h3>            </div>
             <div class="card-body hbar-list">
                 @foreach ($byWeekday as $day => $count)
                     <div class="hbar-row">
@@ -222,7 +216,7 @@
         <section class="card" aria-labelledby="slots-heading">
             <div class="card-header report-head">
                 <h3 id="slots-heading">Busiest time slots</h3>
-                <span class="field-hint">Office hours 8:30 AM – 5:00 PM</span>
+                <span class="field-hint slot-hint">Office hours 8:30 AM – 5:00 PM</span>
             </div>
             <div class="card-body hbar-list">
                 @foreach ($byTimeSlot as $slot => $count)

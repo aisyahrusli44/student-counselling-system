@@ -121,7 +121,7 @@ class AppointmentController extends Controller
     {
         $this->ensureOwnPending($appointment);
 
-        $validated = $request->validate($this->appointmentRules());
+        $validated = $request->validate($this->appointmentRules($appointment));
 
         DB::transaction(function () use ($appointment, $validated) {
             // Remember the old details so the history can show what changed
@@ -177,8 +177,11 @@ class AppointmentController extends Controller
             ->with('success', 'Appointment request cancelled.');
     }
 
-    /* Validation rules shared by "new appointment" and "edit appointment". */
-    private function appointmentRules(): array
+    /*
+     * Validation rules shared by "new appointment" and "edit appointment".
+     * $current is the appointment being edited (null when booking a new one).
+     */
+    private function appointmentRules(?Appointment $current = null): array
     {
         return [
             'preferred_date' => [
@@ -189,6 +192,24 @@ class AppointmentController extends Controller
                 function (string $attribute, mixed $value, \Closure $fail) {
                     if (strtotime((string) $value) !== false && Carbon::parse($value)->isWeekend()) {
                         $fail('Counselling sessions are only available on weekdays (Monday to Friday). Please choose another date.');
+                    }
+                },
+                // One active request per day: no other Pending or Approved appointment
+                // for this student on the same date (Rejected ones don't count).
+                // When editing, the appointment being edited is ignored.
+                function (string $attribute, mixed $value, \Closure $fail) use ($current) {
+                    if (strtotime((string) $value) === false) {
+                        return;
+                    }
+
+                    $taken = Appointment::where('user_id', Auth::id())
+                        ->whereDate('preferred_date', Carbon::parse($value)->toDateString())
+                        ->whereIn('status', ['Pending', 'Approved'])
+                        ->when($current, fn ($query) => $query->whereKeyNot($current->getKey()))
+                        ->exists();
+
+                    if ($taken) {
+                        $fail('You already have an appointment request on this date. Please choose another date, or edit your existing request.');
                     }
                 },
             ],
