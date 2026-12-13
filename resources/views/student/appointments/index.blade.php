@@ -58,24 +58,27 @@
                                                                         <div class="actions">
                                         <a href="{{ route('student.appointments.edit', $appointment->id) }}" class="btn btn-outline btn-sm">Edit</a>
                                         <button type="button" class="btn btn-danger btn-sm"
-                                                onclick="document.getElementById('cancel-dialog-{{ $appointment->id }}').showModal()">Cancel</button>
+                                                onclick="document.getElementById('delete-dialog-{{ $appointment->id }}').showModal()">Delete</button>
                                     </div>
 
-                                    <dialog id="cancel-dialog-{{ $appointment->id }}" class="dialog" aria-labelledby="cancel-title-{{ $appointment->id }}">
-                                        <div class="dialog-head"><h2 id="cancel-title-{{ $appointment->id }}">Cancel this request?</h2></div>
+                                    {{-- Esc closes it (built into <dialog>); clicking the dark area outside closes it too.
+                                         Only the "Delete" button submits the form. --}}
+                                    <dialog id="delete-dialog-{{ $appointment->id }}" class="dialog" aria-labelledby="delete-title-{{ $appointment->id }}"
+                                            onclick="if (event.target === this) this.close()">
+                                        <div class="dialog-head"><h2 id="delete-title-{{ $appointment->id }}">Delete this appointment?</h2></div>
                                         <div class="dialog-body">
-                                            <p>Your {{ $appointment->purpose_label }} request for
+                                            <p>Your {{ $appointment->purpose_label }} appointment on
                                                {{ \Carbon\Carbon::parse($appointment->preferred_date)->format('d M Y') }},
                                                {{ \Carbon\Carbon::parse($appointment->preferred_time)->format('g:i A') }}
-                                               will be removed. This can't be undone.</p>
+                                               will be permanently deleted. This can't be undone.</p>
                                         </div>
                                         <div class="dialog-actions">
-                                            <button type="button" class="btn btn-outline"
-                                                    onclick="document.getElementById('cancel-dialog-{{ $appointment->id }}').close()">Keep request</button>
+                                            <button type="button" class="btn btn-outline" autofocus
+                                                    onclick="this.closest('dialog').close()">Cancel</button>
                                             <form method="POST" action="{{ route('student.appointments.destroy', $appointment->id) }}">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="btn btn-danger-solid">Cancel request</button>
+                                                <button type="submit" class="btn btn-danger-solid">Delete</button>
                                             </form>
                                         </div>
                                     </dialog>

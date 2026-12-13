@@ -174,7 +174,7 @@ class AppointmentController extends Controller
 
         return redirect()
             ->route('student.appointments.index')
-            ->with('success', 'Appointment request cancelled.');
+            ->with('success', 'Appointment deleted successfully.');
     }
 
     /*
