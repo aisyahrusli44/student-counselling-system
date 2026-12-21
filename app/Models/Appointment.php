@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Support\Str;
 
@@ -51,6 +52,43 @@ class Appointment extends Model
             'action' => $action,
             'note' => $note,
         ]);
+    }
+
+    /* Shown to the student when a request is rejected automatically. */
+    public const EXPIRED_REASON = 'Automatically rejected because the appointment date passed before the counselling office reviewed it. Please book another date.';
+
+    /*
+     * Reject every request that is still Pending after its appointment date
+     * (from the next day onwards). Returns how many were rejected.
+     */
+    public static function rejectExpired(): int
+    {
+        $expiredIds = static::where('status', 'Pending')
+            ->whereDate('preferred_date', '<', now('Asia/Kuala_Lumpur')->toDateString())
+            ->pluck('id');
+
+        $rejected = 0;
+        foreach ($expiredIds as $id) {
+            DB::transaction(function () use ($id, &$rejected) {
+                // Check "Pending" again here, so two page loads at once can't record it twice
+                $updated = static::whereKey($id)->where('status', 'Pending')->update([
+                    'status' => 'Rejected',
+                    'rejection_reason' => self::EXPIRED_REASON,
+                ]);
+
+                if ($updated === 1) {
+                    AppointmentLog::create([
+                        'appointment_id' => $id,
+                        'user_id' => null, // done by the system, not a person
+                        'action' => 'auto_rejected',
+                        'note' => self::EXPIRED_REASON,
+                    ]);
+                    $rejected++;
+                }
+            });
+        }
+
+        return $rejected;
     }
 
     /* "10 Dec 2026, 2:30 PM" */

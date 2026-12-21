@@ -1037,7 +1037,8 @@ dialog.dialog .info-list dd { font-weight: 500; }
 .timeline-requested::before { background: var(--info); }
 .timeline-edited::before    { background: var(--gold); }
 .timeline-approved::before  { background: var(--approved); }
-.timeline-rejected::before  { background: var(--rejected); }
+.timeline-rejected::before,
+.timeline-auto_rejected::before { background: var(--rejected); }
 .timeline-cancelled::before { background: var(--muted); }
 
 /* Manage appointments: purpose filter and search side by side on one row */

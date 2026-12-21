@@ -12,6 +12,7 @@ class AppointmentLog extends Model
         'edited'    => 'Request edited',
         'approved'  => 'Approved',
         'rejected'  => 'Rejected',
+        'auto_rejected' => 'Automatically rejected',
         'cancelled' => 'Cancelled by student',
     ];
 
@@ -38,9 +39,13 @@ class AppointmentLog extends Model
         return self::LABELS[$this->action] ?? ucfirst($this->action);
     }
 
-    /* "Fatimah Yusof (student)", "Administrator (admin)", or "Admin" when not recorded. */
+    /* "Fatimah Yusof (student)", "Administrator (admin)", "System", or "Admin" when not recorded. */
     public function actorName(): string
     {
+        if ($this->action === 'auto_rejected') {
+            return 'System';
+        }
+
         if (! $this->actor) {
             return 'Admin';
         }

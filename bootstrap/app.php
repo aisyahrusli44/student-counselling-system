@@ -16,6 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
         ]);
+
+        // Reject requests still Pending after their appointment date
+        $middleware->web(prepend: [
+            \App\Http\Middleware\RejectExpiredAppointments::class,
+        ]);
     })   
 
     ->withExceptions(function (Exceptions $exceptions): void {
